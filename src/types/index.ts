@@ -104,6 +104,7 @@ export interface CustomizationSettings {
   pageMargins: number;
   primaryColor: string;
   secondaryColor: string;
+  majorTextColor: string;
   resumeWidth: string;
   headerAlignment: 'left' | 'center';
   sectionTitleStyle: 'underline' | 'border-left' | 'uppercase';
@@ -122,6 +123,7 @@ export const DEFAULT_CUSTOMIZATION: CustomizationSettings = {
   pageMargins: 20,
   primaryColor: '#1a1a2e',
   secondaryColor: '#4a4a6a',
+  majorTextColor: '#1f2937',
   resumeWidth: '210mm',
   headerAlignment: 'left',
   sectionTitleStyle: 'underline',
@@ -162,7 +164,7 @@ export interface HistoryEntry {
 }
 
 export interface UIState {
-  activeTab: 'content' | 'customization';
+  activeTab: 'content' | 'edit-section' | 'customization';
   zoom: number;
   isFullscreen: boolean;
   isPreviewMode: boolean;

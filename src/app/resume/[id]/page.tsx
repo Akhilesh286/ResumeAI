@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { ContentTab } from '@/components/editor/content-tab';
+import { EditSectionTab } from '@/components/editor/edit-section-tab';
 import { CustomizationTab } from '@/components/customization/customization-tab';
 import { ResumePreview } from '@/components/preview/resume-preview';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -113,12 +114,14 @@ export default function ResumeEditor() {
 
       <div className="flex-1 flex overflow-hidden">
         <div className="w-[400px] xl:w-[460px] border-r border-border overflow-y-auto flex-shrink-0">
-          <Tabs value={ui.activeTab} onValueChange={(v) => setUI({ activeTab: v as 'content' | 'customization' })} className="p-4">
+          <Tabs value={ui.activeTab} onValueChange={(v) => setUI({ activeTab: v as 'content' | 'edit-section' | 'customization' })} className="p-4">
             <TabsList className="w-full mb-4">
               <TabsTrigger value="content" className="flex-1">Content</TabsTrigger>
+              <TabsTrigger value="edit-section" className="flex-1">Edit Sections</TabsTrigger>
               <TabsTrigger value="customization" className="flex-1">Customization</TabsTrigger>
             </TabsList>
             {ui.activeTab === 'content' && <ContentTab />}
+            {ui.activeTab === 'edit-section' && <EditSectionTab />}
             {ui.activeTab === 'customization' && <CustomizationTab />}
           </Tabs>
         </div>

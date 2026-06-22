@@ -208,6 +208,18 @@ export function CustomizationTab() {
               <Input value={c.secondaryColor} onChange={(e) => set('secondaryColor', e.target.value)} className="flex-1" />
             </div>
           </div>
+          <div className="space-y-2">
+            <Label>Major Text Color</Label>
+            <div className="flex gap-2">
+              <input
+                type="color"
+                value={c.majorTextColor}
+                onChange={(e) => set('majorTextColor', e.target.value)}
+                className="h-9 w-12 rounded border border-input cursor-pointer"
+              />
+              <Input value={c.majorTextColor} onChange={(e) => set('majorTextColor', e.target.value)} className="flex-1" />
+            </div>
+          </div>
         </div>
       </div>
 

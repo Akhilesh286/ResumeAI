@@ -5,6 +5,7 @@ import { Resume } from '@/types';
 import ModernTemplate from '@/components/templates/modern-template';
 import ProfessionalTemplate from '@/components/templates/professional-template';
 import MinimalTemplate from '@/components/templates/minimal-template';
+import BlankTemplate from '@/components/templates/blank-template';
 
 const A4_HEIGHT_MM = 297;
 
@@ -17,6 +18,7 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
     modern: ModernTemplate,
     professional: ProfessionalTemplate,
     minimal: MinimalTemplate,
+    blank: BlankTemplate,
   } as Record<string, typeof ModernTemplate>)[resume.templateId];
 
   const measureRef = useRef<HTMLDivElement>(null);
@@ -45,7 +47,11 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
         }
       });
 
-      if (sectionData.length === 0) return;
+      if (sectionData.length === 0) {
+        const allIds = resume.sections.filter(s => !s.hidden).map(s => s.id);
+        setPages([{ ids: allIds }]);
+        return;
+      }
 
       const pageGroups: { ids: string[] }[] = [];
       let currentGroup: string[] = [];
@@ -86,7 +92,7 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
   if (!TemplateComponent) return null;
 
   return (
-    <>
+    <div className="preview-container">
       <div
         ref={measureRef}
         aria-hidden="true"
@@ -98,7 +104,7 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
         {pages.map((page, idx) => (
           <div
             key={idx}
-            className="bg-white shadow-xl border border-border/40 mx-auto"
+            className="bg-white shadow-2xl ring-1 ring-black/5 mx-auto"
             style={{ width: resume.customization.resumeWidth, minWidth: '210mm', height: `${A4_HEIGHT_MM}mm` }}
           >
             <TemplateComponent resume={resume} visibleSectionIds={page.ids} />
@@ -108,6 +114,6 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }

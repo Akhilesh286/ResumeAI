@@ -20,10 +20,10 @@ export default function ProfessionalTemplate({ resume, visibleSectionIds }: Temp
           <SectionTitle
             title={section.title}
             sectionTitleStyle={customization.sectionTitleStyle}
-            primaryColor={customization.primaryColor}
+            majorTextColor={customization.majorTextColor}
           />
           {customization.showSectionSeparators && (
-            <Separator color={customization.primaryColor} dividerStyle={customization.dividerStyle} />
+            <Separator majorTextColor={customization.majorTextColor} dividerStyle={customization.dividerStyle} />
           )}
           <div className="mt-2">
             <DynamicSectionRenderer section={section} showDates={customization.showDates} showIcons={customization.showIcons} />
@@ -65,21 +65,21 @@ function PersonalInfoHeader({ data, customization }: { data: PersonalInfo; custo
 
 // ─── Shared Components ────────────────────────────────────────
 
-function SectionTitle({ title, sectionTitleStyle, primaryColor }: { title: string; sectionTitleStyle: string; primaryColor: string }) {
+function SectionTitle({ title, sectionTitleStyle, majorTextColor }: { title: string; sectionTitleStyle: string; majorTextColor: string }) {
   switch (sectionTitleStyle) {
     case 'underline':
-      return <h2 className="text-sm font-bold uppercase tracking-wider" style={{ borderBottom: `2px solid ${primaryColor}`, paddingBottom: 4 }}>{title}</h2>;
+      return <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: majorTextColor, borderBottom: `2px solid ${majorTextColor}`, paddingBottom: 4 }}>{title}</h2>;
     case 'border-left':
-      return <h2 className="text-sm font-bold uppercase tracking-wider pl-2" style={{ borderLeft: `3px solid ${primaryColor}` }}>{title}</h2>;
+      return <h2 className="text-sm font-bold uppercase tracking-wider pl-2" style={{ color: majorTextColor, borderLeft: `3px solid ${majorTextColor}` }}>{title}</h2>;
     case 'uppercase':
     default:
-      return <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: primaryColor }}>{title}</h2>;
+      return <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: majorTextColor }}>{title}</h2>;
   }
 }
 
-function Separator({ color, dividerStyle }: { color: string; dividerStyle: string }) {
+function Separator({ majorTextColor, dividerStyle }: { majorTextColor: string; dividerStyle: string }) {
   if (dividerStyle === 'none') return null;
-  return <hr className="my-1" style={{ borderTop: `1px ${dividerStyle} ${color}40` }} />;
+  return <hr className="my-1" style={{ borderTop: `1px ${dividerStyle} ${majorTextColor}40` }} />;
 }
 
 function IconMail() { return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>; }

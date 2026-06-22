@@ -1,6 +1,6 @@
 'use client';
 
-import { Section, Entry, FieldValue } from '@/types';
+import { Section, FieldValue } from '@/types';
 import {
   Accordion,
   AccordionContent,
@@ -8,9 +8,9 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { EntryForm } from '@/components/sections/entry-form';
+import { FieldEditor } from '@/components/fields/field-editor';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2 } from 'lucide-react';
-import { generateId } from '@/lib/utils';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useState } from 'react';
 
@@ -25,42 +25,41 @@ interface SectionFormProps {
 export function SectionForm({ section, onUpdateSection, onUpdateEntry, onAddEntry, onRemoveEntry }: SectionFormProps) {
   const [deleteEntryId, setDeleteEntryId] = useState<string | null>(null);
 
-  const handleFieldChange = (fieldId: string, value: FieldValue) => {
-    const fields = section.fields.map(f => f.id === fieldId ? { ...f, label: String(value) } : f);
-    onUpdateSection(section.id, { fields });
-  };
-
+  // Non-repeatable: single entry form, fields rendered inline
   if (!section.repeatable) {
+    const entry = section.entries[0];
+    const hasEntry = !!entry;
+
     return (
       <div className="p-4 space-y-3">
-        {section.fields.map(field => (
-          <div key={field.id}>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">
-              {field.label}
-              {field.required && <span className="text-destructive ml-0.5">*</span>}
-            </label>
-            {section.entries.length > 0 ? (
-              <EntryForm
-                fields={section.fields}
-                entry={section.entries[0]}
-                index={0}
-                onChange={(entryId, fieldId, val) => onUpdateEntry(section.id, entryId, fieldId, val)}
+        {hasEntry ? (
+          section.fields.map(field => (
+            <div key={field.id}>
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                {field.label}
+                {field.required && <span className="text-destructive ml-0.5">*</span>}
+              </label>
+              <FieldEditor
+                field={field}
+                value={entry.values[field.id]}
+                onChange={val => onUpdateEntry(section.id, entry.id, field.id, val)}
               />
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onAddEntry(section.id)}
-              >
-                <Plus className="h-4 w-4 mr-1" /> Add Content
-              </Button>
-            )}
-          </div>
-        ))}
+            </div>
+          ))
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onAddEntry(section.id)}
+          >
+            <Plus className="h-4 w-4 mr-1" /> Add Content
+          </Button>
+        )}
       </div>
     );
   }
 
+  // Repeatable: accordion entries
   return (
     <div className="space-y-2">
       <Accordion type="multiple" className="space-y-2">
