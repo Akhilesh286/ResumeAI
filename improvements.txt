@@ -1,0 +1,7 @@
+1. in custom section under field name it must be like field name and field type (example: date, textarea, checkbox etc.. )
+2. each form sections must be Accordion and its entries (if i have multiple project each project form is Accordion)
+3. in Personal Information add one button called custom input for coustom url and this are of type hyperlick
+4. add hyperlink input for all the input that can be a url for example linkedin proflie and in pdf it is hyperlick click it redirect to the link
+5. ask before delete
+6. move section drag and drop to the custimization tab and only show the section headding and i can rearage the section from it
+7. remove hardcoded section forms and under custom section user can create their on section with field name and field type 
