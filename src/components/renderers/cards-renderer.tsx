@@ -18,11 +18,8 @@ export function CardsRenderer({ section }: CardsRendererProps) {
     !['title', 'subtitle', 'date', 'description', 'link', 'tags'].includes(f.displayAs || '')
   );
 
-  const cols = section.columns || 2;
-  const colsClass = cols === 3 ? 'md:grid-cols-3' : cols === 2 ? 'md:grid-cols-2' : 'grid-cols-1';
-
   return (
-    <div className={`grid grid-cols-1 ${colsClass} gap-4`}>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       {section.entries.map(entry => (
         <div key={entry.id} className="border border-border rounded-lg p-4 space-y-2">
           {titleField && entry.values[titleField.id] && (

@@ -6,7 +6,6 @@ import { formatDate } from '@/lib/utils';
 
 interface ListRendererProps {
   section: Section;
-  customization?: { showDates?: boolean; showIcons?: boolean };
 }
 
 export function ListRenderer({ section }: ListRendererProps) {

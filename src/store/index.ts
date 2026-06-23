@@ -7,8 +7,6 @@ import {
   FieldValue,
   UIState,
   HistoryEntry,
-  CustomizationSettings,
-  DEFAULT_CUSTOMIZATION,
   PersonalInfo,
 } from '@/types';
 import { generateId } from '@/lib/utils';
@@ -50,9 +48,6 @@ interface ResumeStore {
   addEntry: (sectionId: string) => void;
   removeEntry: (sectionId: string, entryId: string) => void;
   updateEntry: (sectionId: string, entryId: string, fieldId: string, value: FieldValue) => void;
-
-  // Customization
-  updateCustomization: (updates: Partial<CustomizationSettings>) => void;
 
   // UI
   setUI: (updates: Partial<UIState>) => void;
@@ -146,7 +141,6 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
         customLinks: [],
       },
       sections: [],
-      customization: { ...DEFAULT_CUSTOMIZATION },
       createdAt: now,
       updatedAt: now,
     };
@@ -374,16 +368,6 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
                 : s
             ),
           })
-        : r
-    ),
-    ui: { ...state.ui, unsavedChanges: true },
-  })),
-
-  // Customization
-  updateCustomization: (updates) => set(state => ({
-    resumes: state.resumes.map(r =>
-      r.id === state.currentResumeId
-        ? touch({ ...r, customization: { ...r.customization, ...updates } })
         : r
     ),
     ui: { ...state.ui, unsavedChanges: true },

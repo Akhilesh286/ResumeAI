@@ -135,24 +135,6 @@ export function EditSectionTab() {
                       </SelectContent>
                     </Select>
                   </div>
-                  {section.repeatable && (
-                    <div>
-                      <Label className="text-xs">Columns</Label>
-                      <Select
-                        value={String(section.columns)}
-                        onValueChange={v => updateSection(section.id, { columns: Number(v) as 1 | 2 | 3 })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1">1</SelectItem>
-                          <SelectItem value="2">2</SelectItem>
-                          <SelectItem value="3">3</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
                   <div className="flex items-end pb-1">
                     <div className="flex items-center gap-2">
                       <Switch
@@ -162,21 +144,6 @@ export function EditSectionTab() {
                       />
                       <Label htmlFor={`repeat-${section.id}`} className="text-xs">Repeatable Entries</Label>
                     </div>
-                  </div>
-                  <div>
-                    <Label className="text-xs">Layout Column</Label>
-                    <Select
-                      value={section.column}
-                      onValueChange={v => updateSection(section.id, { column: v as 'left' | 'right' })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="left">Left Column</SelectItem>
-                        <SelectItem value="right">Right Column</SelectItem>
-                      </SelectContent>
-                    </Select>
                   </div>
                 </div>
 

@@ -11,17 +11,10 @@ import { TagsRenderer } from '@/components/renderers/tags-renderer';
 interface DynamicSectionRendererProps {
   section: Section;
   badgeStyle?: 'badge' | 'inline' | 'comma';
-  showDates?: boolean;
-  showIcons?: boolean;
 }
 
-export function DynamicSectionRenderer({ section, badgeStyle, showDates, showIcons }: DynamicSectionRendererProps) {
+export function DynamicSectionRenderer({ section, badgeStyle }: DynamicSectionRendererProps) {
   if (section.entries.length === 0 && section.fields.length === 0) return null;
-
-  const commonProps = {
-    section,
-    customization: { showDates, showIcons },
-  };
 
   switch (section.renderer) {
     case 'grid':
@@ -36,6 +29,6 @@ export function DynamicSectionRenderer({ section, badgeStyle, showDates, showIco
       return <TagsRenderer section={section} badgeStyle={badgeStyle} />;
     case 'list':
     default:
-      return <ListRenderer {...commonProps} />;
+      return <ListRenderer section={section} />;
   }
 }

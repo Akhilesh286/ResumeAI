@@ -1,14 +1,14 @@
-import { SectionPreset, Field, SectionColumn, RendererType, Section } from '@/types';
+import { SectionPreset, Field, RendererType, Section } from '@/types';
 import { SECTION_TYPE_DEFINITIONS } from './section-types';
 import { generateId } from '@/lib/utils';
 
-function preset(type: string, title: string, repeatable: boolean, renderer: RendererType, fields: Omit<Field, 'id'>[], column?: SectionColumn): SectionPreset {
-  return { type, title, repeatable, renderer, columns: 1, fields, column };
+function preset(type: string, title: string, repeatable: boolean, renderer: RendererType, fields: Omit<Field, 'id'>[]): SectionPreset {
+  return { type, title, repeatable, renderer, fields };
 }
 
 export const BUILT_IN_SECTION_PRESETS: SectionPreset[] = SECTION_TYPE_DEFINITIONS
   .filter(d => d.type !== 'custom')
-  .map(d => preset(d.type, d.title, d.repeatable, d.renderer, d.fields.map(f => ({ label: f.label, type: f.type, required: f.required, displayAs: f.displayAs as Field['displayAs'], options: f.options })), d.column));
+  .map(d => preset(d.type, d.title, d.repeatable, d.renderer, d.fields.map(f => ({ label: f.label, type: f.type, required: f.required, displayAs: f.displayAs as Field['displayAs'], options: f.options }))));
 
 export function getPresetByType(type: string): SectionPreset | undefined {
   return BUILT_IN_SECTION_PRESETS.find(p => p.type === type);
@@ -25,10 +25,8 @@ export function createSectionFromPreset(type: string, title?: string): Section {
     hidden: false,
     repeatable: preset.repeatable,
     renderer: preset.renderer,
-    columns: preset.columns,
     fields,
     entries: [],
-    column: preset.column ?? 'left',
   };
 }
 
@@ -40,11 +38,9 @@ export function createBlankSection(title: string): Section {
     hidden: false,
     repeatable: false,
     renderer: 'list',
-    columns: 1,
     fields: [
       { id: generateId(), label: 'Value', type: 'text', required: false },
     ],
     entries: [],
-    column: 'left',
   };
 }

@@ -1,4 +1,4 @@
-import { Resume, PersonalInfo, Section, Field, Entry, DEFAULT_CUSTOMIZATION } from '@/types';
+import { Resume, PersonalInfo, Section, Field, Entry } from '@/types';
 import { generateId } from '@/lib/utils';
 
 // ─── Helpers ──────────────────────────────────────────────────
@@ -11,8 +11,8 @@ function entry(values: Record<string, string | boolean | string[] | { label: str
   return { id: generateId(), values };
 }
 
-function section(title: string, renderer: Section['renderer'], repeatable: boolean, fields: Field[], entries: Entry[], column?: Section['column']): Section {
-  return { id: generateId(), title, hidden: false, repeatable, renderer, columns: 1, fields, entries, column: column ?? 'left' };
+function section(title: string, renderer: Section['renderer'], repeatable: boolean, fields: Field[], entries: Entry[]): Section {
+  return { id: generateId(), title, hidden: false, repeatable, renderer, fields, entries };
 }
 
 // ─── Personal Info ────────────────────────────────────────────
@@ -123,14 +123,13 @@ const mock1: Resume = {
   title: 'Software Engineer - Alex Chen',
   version: 1,
   personalInformation: personalInfo,
-  customization: { ...DEFAULT_CUSTOMIZATION, layout: 'two-column', primaryColor: '#2563eb', secondaryColor: '#64748b' },
   sections: [
     section('Skills', 'tags', false, SKILLS_FIELDS, [
       entry({ Category: 'Programming Languages', Skills: ['TypeScript', 'JavaScript', 'Go', 'Python', 'Java'] }),
       entry({ Category: 'Backend', Skills: ['Node.js', 'Express', 'GraphQL', 'PostgreSQL', 'MongoDB', 'Redis'] }),
       entry({ Category: 'Frontend', Skills: ['React', 'Next.js', 'Tailwind CSS', 'Redux'] }),
       entry({ Category: 'DevOps', Skills: ['Docker', 'Kubernetes', 'AWS', 'CI/CD', 'Terraform'] }),
-    ], 'right'),
+    ]),
     section('Experience', 'timeline', true, EXP_FIELDS, [
       entry({
         Role: 'Senior Software Engineer', Company: 'TechCorp Inc.',
@@ -198,16 +197,16 @@ const mock1: Resume = {
       entry({ Language: 'English', Proficiency: 'Native' }),
       entry({ Language: 'Mandarin Chinese', Proficiency: 'Native' }),
       entry({ Language: 'Japanese', Proficiency: 'Intermediate' }),
-    ], 'right'),
+    ]),
     section('Certifications', 'cards', true, CERT_FIELDS, [
       entry({ Title: 'AWS Solutions Architect Professional', Issuer: 'Amazon Web Services', Date: '2023-08', 'Credential URL': { label: 'Verify', url: 'https://aws.amazon.com/certification' } }),
       entry({ Title: 'Google Cloud Professional Data Engineer', Issuer: 'Google Cloud', Date: '2022-11', 'Credential URL': { label: 'Verify', url: 'https://cloud.google.com/certification' } }),
       entry({ Title: 'Kubernetes Administrator (CKA)', Issuer: 'CNCF', Date: '2022-05', 'Credential URL': { label: 'Verify', url: 'https://cncf.io/certification' } }),
-    ], 'right'),
+    ]),
     section('References', 'list', true, REF_FIELDS, [
       entry({ Name: 'Dr. Emily Wang', Company: 'TechCorp Inc.', Role: 'VP of Engineering', Contact: 'emily.wang@techcorp.com' }),
       entry({ Name: 'Michael Torres', Company: 'StartupXYZ', Role: 'CTO', Contact: 'michael.torres@startupxyz.com' }),
-    ], 'right'),
+    ]),
   ],
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
@@ -218,7 +217,6 @@ const mock2: Resume = {
   title: 'Full Stack Developer - Sarah Johnson',
   version: 1,
   personalInformation: personalInfoFS,
-  customization: { ...DEFAULT_CUSTOMIZATION, primaryColor: '#0f766e', secondaryColor: '#6b7280' },
   sections: [
     section('Skills', 'tags', false, SKILLS_FIELDS, [
       entry({ Category: 'Languages', Skills: ['TypeScript', 'JavaScript', 'Python', 'SQL'] }),
@@ -280,7 +278,6 @@ const mock3: Resume = {
   title: 'Student Resume - Jordan Miles',
   version: 1,
   personalInformation: personalInfoStudent,
-  customization: { ...DEFAULT_CUSTOMIZATION, primaryColor: '#6d28d9', secondaryColor: '#8b5cf6' },
   sections: [
     section('Skills', 'tags', false, SKILLS_FIELDS, [
       entry({ Category: 'Programming Languages', Skills: ['Python', 'Java', 'JavaScript', 'C++'] }),
