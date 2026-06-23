@@ -2,24 +2,17 @@
 
 import { useRef, useState, useEffect } from 'react';
 import { Resume } from '@/types';
-import ModernTemplate from '@/components/templates/modern-template';
-import ProfessionalTemplate from '@/components/templates/professional-template';
-import MinimalTemplate from '@/components/templates/minimal-template';
-import BlankTemplate from '@/components/templates/blank-template';
+import { SingleColumnLayout } from '@/components/layouts/single-column-layout';
+import { TwoColumnLayout } from '@/components/layouts/two-column-layout';
 
-const A4_HEIGHT_MM = 297;
+const PAGE_DIMS = { A4: { w: 210, h: 297 }, Letter: { w: 215.9, h: 279.4 } };
 
 interface ResumePreviewProps {
   resume: Resume;
 }
 
 export function ResumePreview({ resume }: ResumePreviewProps) {
-  const TemplateComponent = ({
-    modern: ModernTemplate,
-    professional: ProfessionalTemplate,
-    minimal: MinimalTemplate,
-    blank: BlankTemplate,
-  } as Record<string, typeof ModernTemplate>)[resume.templateId];
+  const LayoutComponent = resume.customization.layout === 'two-column' ? TwoColumnLayout : SingleColumnLayout;
 
   const measureRef = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<{ ids: string[] }[]>([]);
@@ -36,8 +29,10 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
         return;
       }
 
+      const pageFormat = resume.customization.pageFormat || 'A4';
+      const dims = PAGE_DIMS[pageFormat];
       const pageMargin = resume.customization.pageMargins || 20;
-      const pageHeightPx = ((A4_HEIGHT_MM - pageMargin * 2) / 25.4) * 96;
+      const pageHeightPx = ((dims.h - pageMargin * 2) / 25.4) * 96;
 
       const sectionData: { id: string; height: number }[] = [];
       sectionElements.forEach((el) => {
@@ -89,8 +84,6 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
     };
   }, [resume]);
 
-  if (!TemplateComponent) return null;
-
   return (
     <div className="preview-container">
       <div
@@ -98,16 +91,16 @@ export function ResumePreview({ resume }: ResumePreviewProps) {
         aria-hidden="true"
         style={{ position: 'absolute', left: '-9999px', top: 0, width: resume.customization.resumeWidth }}
       >
-        <TemplateComponent resume={resume} />
+        <LayoutComponent resume={resume} />
       </div>
       <div id="resume-preview" className="space-y-8">
         {pages.map((page, idx) => (
           <div
             key={idx}
             className="bg-white shadow-2xl ring-1 ring-black/5 mx-auto"
-            style={{ width: resume.customization.resumeWidth, minWidth: '210mm', height: `${A4_HEIGHT_MM}mm` }}
+            style={{ width: resume.customization.resumeWidth, minWidth: '210mm', height: `${PAGE_DIMS[resume.customization.pageFormat || 'A4'].h}mm` }}
           >
-            <TemplateComponent resume={resume} visibleSectionIds={page.ids} />
+            <LayoutComponent resume={resume} visibleSectionIds={page.ids} />
             <div className="text-center text-[10px] text-muted-foreground py-1 border-t border-border/20">
               Page {idx + 1} of {pages.length}
             </div>

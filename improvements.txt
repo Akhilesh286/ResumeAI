@@ -1,7 +1,118 @@
-1. in custom section under field name it must be like field name and field type (example: date, textarea, checkbox etc.. )
-2. each form sections must be Accordion and its entries (if i have multiple project each project form is Accordion)
-3. in Personal Information add one button called custom input for coustom url and this are of type hyperlick
-4. add hyperlink input for all the input that can be a url for example linkedin proflie and in pdf it is hyperlick click it redirect to the link
-5. ask before delete
-6. move section drag and drop to the custimization tab and only show the section headding and i can rearage the section from it
-7. remove hardcoded section forms and under custom section user can create their on section with field name and field type 
+how i want this app to be
+1. user folw
+    resumes -> resumebuilder
+    resume -> new resume -> templates -> resumebuilder
+    resume -> new resume -> templates -> startfromblank -> resumebuilder
+
+resumebuilder
+    left section + right section + navbar
+    navbar
+        navbar contains resume name (pencil icon to rename), zoom in/out (no change), preview full screen(no change), theme change(no change), save(no change), download, menu icon (for keyboard shortcut it open a model)
+    left section
+        leftsection contains 3 tabs [content, edit section, customization]
+        content:
+            it contains forms for each sections. All forms are dynamic no hardcoded form style all form are customizable in edit section
+        edit-section:
+            this is the section where we configure inputs and it types.
+            First we have 2 types of forms (section and form are same) one entry and multiple entry
+            For one entry sections we need [section headding, section icon, and section input type]
+            For multiple entry sections it has entry headding and its value, value will be any type.
+            let me give you an example of single entry and multiple entry. About is single entry that means in preview there will be a section called about under that it contains the value which user adds. in form it only ask for the value and the value will be the type of textarea
+            in case of skill section it is multiple entry so in preview there is a section called skills under that it is multiple entries so that means i have multiple types of skills like backend, frontend, devops under that i can have a value for backend i can have [python,java etc.. ]
+            in preview skills under that backend (subsection) and its value then frontend (subsection) etc..
+            most confusing part will be layout and field types i will tell you about that.
+        customization
+            is where we customizise everything i will tell you what are the section we want in order
+            Document Settings
+                [Language, Date Format, Page Format (page size) ]
+            Layout
+                Two-Column Layout
+                    ---------------------------------------------------
+                    | Name & Contact     |                            |
+                    | Information        |                            |
+                    | Education & Skills | About & Experience         |
+                    |                    |                            |
+                    | Technical Skills   | Professional Experience    |
+                    |                    |                            |
+                    | Databases          | Projects / Work Details    |
+                    |                    |                            |
+                    ---------------------------------------------------
+                Single-Column Layout
+                    ---------------------------------------------------
+                    | Name & Contact Information                      |
+                    ---------------------------------------------------
+                    | About                                            |
+                    ---------------------------------------------------
+                    | Professional Experience                          |
+                    ---------------------------------------------------
+                    | Education                                         |
+                    ---------------------------------------------------
+                    | Technical Skills                                  |
+                    ---------------------------------------------------
+                    | Projects / Certifications                         |
+                    ---------------------------------------------------
+
+            Font Size
+                [Base Font Size,Name, Professional Title,Section Headings, Entry Header(for multiple entries)]
+            Spacing
+                [Line Height, Space Between Sections, Left & Right Margin, Top & Bottom Margin]
+            Section style
+                ■ HEADING
+                ──────────
+                ┌────────┐
+                │HEADING │
+                └────────┘
+                [ HEADING ]
+                HEADING
+                ────────
+                ──── HEADING ────
+                ■
+                HEADING
+                ───────
+                ■ HEADING
+                ■ HEADING ─────────────────────────────
+                HEADING
+                ────────────────────────
+                HEADING
+                ≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈
+                HEADING
+                ······················
+                the box are icon ■ == icon
+            Font
+                2 fonts one for headding and other for description texts
+            Colors
+                [text, background, accent]
+                Apply Accent Color
+                    checkbox: [Name, Professional title, Headings, Header icons, Dots/bars/bubbles, Dates, Entry subtitle, Link icons]
+            Link Styling
+                checkboxs: [Underline, Blue color, Link icon, Apply underline and blue color, apply to Email and Phone]
+            Footer
+                checkbox: [Page numbers, Email, Name]
+                custom footer -> [left, center, right ] text box
+
+    Layout:
+        we have 2 types of layout one is resume layout and other is section layout for resume layout we alredy cover that in customization -> Layout. Other layout we have is section layout for that we have 2 types of section single and multiple entry for single entry we don't have any layout styles. For multiple entry we have layout that are arrangement of the entries which are
+        Grid:
+            1 column, 2column, 3column, 4column
+        Row:
+            exactly like line by line list the sapce between this are adjustable
+        compact:
+            everyting like a pragraph seprated by [bullet, Pipe, coma]
+        bubble:
+            every entry is filled in a border looks like a card
+
+    Field and Types:
+        text -> normal text input
+        number -> normal number input
+        list -> html list (this are customizable in customization tab)
+        date -> date (when user use a field as date type the user can also enable or disable a checbox along with the date input the pourpose of the checkbox is it can be configuered into text so for example i create a date field called end date and i enabled a checkbox and configured it to when click this check box then the value of end date will be present )
+        hyperlink -> link (this are customizable in customization tab)
+
+ask me if you have any doubt
+
+
+
+1. A section can contain multiple fields, and each field has its own type (text, date, list, link, tags, textarea, etc.).
+2. Replace Templates
+3. User Controlled (Recommended) drag and drop will become 2 column and there user can rearange it
+4. Start with the section/field architecture first (single-entry vs multi-entry sections, field definitions, field types). Once the data model is solid, we can build the layout and customization features on top of it.

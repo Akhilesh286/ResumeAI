@@ -130,6 +130,11 @@ export function FieldEditor({ field, value, onChange }: FieldEditorProps) {
       return <MultiSelectEditor field={field} selected={selected} onChange={onChange} />;
     }
 
+    case 'tags': {
+      const items: string[] = Array.isArray(value) ? value : [];
+      return <ListEditor items={items} onChange={onChange} />;
+    }
+
     case 'rating': {
       const num = Number(value) || 0;
       return (

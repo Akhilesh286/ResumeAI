@@ -51,6 +51,18 @@ export function FieldValueDisplay({ value, type, className }: FieldValueProps) {
       if (isNaN(num)) return null;
       return <span className={className}>{'★'.repeat(num)}{'☆'.repeat(5 - num)}</span>;
     }
+    case 'tags': {
+      if (!isStringArray(value)) return null;
+      const tagItems = value as string[];
+      if (tagItems.length === 0) return null;
+      return (
+        <div className={cn('flex flex-wrap gap-1', className)}>
+          {tagItems.map((item, i) => (
+            <span key={i} className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground">{item}</span>
+          ))}
+        </div>
+      );
+    }
     case 'file':
     case 'multiselect':
     default: {

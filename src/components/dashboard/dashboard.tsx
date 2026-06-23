@@ -4,23 +4,17 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, MoreHorizontal, FileText, Copy, Trash2, Pencil } from 'lucide-react';
 import { useResumeStore } from '@/store';
-import { mockResumes } from '@/data/mockResumes';
+
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '@/components/ui/alert-dialog';
-import { TemplateId, Resume } from '@/types';
+import { Resume } from '@/types';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { generateId, formatDate } from '@/lib/utils';
-
-const TEMPLATES = [
-  { id: 'modern' as TemplateId, name: 'Modern', description: 'Clean and contemporary design with accent colors' },
-  { id: 'professional' as TemplateId, name: 'Professional', description: 'Traditional layout for corporate environments' },
-  { id: 'minimal' as TemplateId, name: 'Minimal', description: 'Simple and elegant with plenty of whitespace' },
-  { id: 'blank' as TemplateId, name: 'Start From Blank', description: 'Empty resume with personal info only' },
-];
 
 function CreateResumeCard({ onClick }: { onClick: () => void }) {
   return (
@@ -117,15 +111,8 @@ function ResumeCard({ resume, onDelete, onRename, onDuplicate }: {
 export function Dashboard() {
   const router = useRouter();
   const { resumes, setResumes, deleteResume, duplicateResume, renameResume, createResume } = useResumeStore();
-  const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
-
-  useEffect(() => {
-    if (resumes.length === 0) {
-      setResumes(mockResumes);
-    }
-  }, [resumes.length, setResumes]);
 
   useEffect(() => {
     const hasUnsaved = useResumeStore.getState().hasUnsavedChanges();
@@ -139,9 +126,8 @@ export function Dashboard() {
     }
   }, []);
 
-  const handleCreateResume = (templateId: TemplateId) => {
-    const id = createResume('Untitled Resume', templateId);
-    setShowTemplateModal(false);
+  const handleCreateResume = () => {
+    const id = createResume('Untitled Resume');
     const hasUnsaved = useResumeStore.getState().hasUnsavedChanges();
     if (hasUnsaved) {
       setShowUnsavedModal(true);
@@ -178,7 +164,7 @@ export function Dashboard() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          <CreateResumeCard onClick={() => setShowTemplateModal(true)} />
+          <CreateResumeCard onClick={handleCreateResume} />
           {resumes.map((resume) => (
             <ResumeCard
               key={resume.id}
@@ -190,30 +176,6 @@ export function Dashboard() {
           ))}
         </div>
       </main>
-
-      <Dialog open={showTemplateModal} onOpenChange={setShowTemplateModal}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Choose a Template</DialogTitle>
-            <DialogDescription>Select a template to start building your resume</DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4">
-            {TEMPLATES.map((template) => (
-              <button
-                key={template.id}
-                onClick={() => handleCreateResume(template.id)}
-                className="flex flex-col items-center p-6 rounded-lg border border-border hover:border-primary hover:bg-accent/50 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-              >
-                <div className="w-full h-32 rounded-md bg-muted flex items-center justify-center mb-3">
-                  <FileText className="h-8 w-8 text-muted-foreground/40" />
-                </div>
-                <h3 className="font-medium text-sm">{template.name}</h3>
-                <p className="text-xs text-muted-foreground text-center mt-1">{template.description}</p>
-              </button>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={showUnsavedModal} onOpenChange={setShowUnsavedModal}>
         <DialogContent>

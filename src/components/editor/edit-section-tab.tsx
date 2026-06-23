@@ -34,6 +34,7 @@ const FIELD_TYPE_OPTIONS: { value: FieldType; label: string }[] = [
   { value: 'list', label: 'List' },
   { value: 'select', label: 'Select' },
   { value: 'multiselect', label: 'Multi-Select' },
+  { value: 'tags', label: 'Tags' },
   { value: 'rating', label: 'Rating' },
   { value: 'file', label: 'File' },
 ];
@@ -57,16 +58,10 @@ export function EditSectionTab() {
   };
 
   const handleRemoveField = (sectionId: string, fieldId: string) => {
-    const section = resume.sections.find(s => s.id === sectionId);
-    if (!section) return;
-    if (section.entries.length > 0) return;
     removeField(sectionId, fieldId);
   };
 
   const handleFieldTypeChange = (sectionId: string, fieldId: string, type: FieldType) => {
-    const section = resume.sections.find(s => s.id === sectionId);
-    if (!section) return;
-    if (section.entries.length > 0) return;
     updateField(sectionId, fieldId, { type });
   };
 
@@ -140,22 +135,24 @@ export function EditSectionTab() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div>
-                    <Label className="text-xs">Columns</Label>
-                    <Select
-                      value={String(section.columns)}
-                      onValueChange={v => updateSection(section.id, { columns: Number(v) as 1 | 2 | 3 })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1">1</SelectItem>
-                        <SelectItem value="2">2</SelectItem>
-                        <SelectItem value="3">3</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {section.repeatable && (
+                    <div>
+                      <Label className="text-xs">Columns</Label>
+                      <Select
+                        value={String(section.columns)}
+                        onValueChange={v => updateSection(section.id, { columns: Number(v) as 1 | 2 | 3 })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1</SelectItem>
+                          <SelectItem value="2">2</SelectItem>
+                          <SelectItem value="3">3</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                   <div className="flex items-end pb-1">
                     <div className="flex items-center gap-2">
                       <Switch
@@ -165,6 +162,21 @@ export function EditSectionTab() {
                       />
                       <Label htmlFor={`repeat-${section.id}`} className="text-xs">Repeatable Entries</Label>
                     </div>
+                  </div>
+                  <div>
+                    <Label className="text-xs">Layout Column</Label>
+                    <Select
+                      value={section.column}
+                      onValueChange={v => updateSection(section.id, { column: v as 'left' | 'right' })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="left">Left Column</SelectItem>
+                        <SelectItem value="right">Right Column</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -177,10 +189,7 @@ export function EditSectionTab() {
                     </Button>
                   </div>
                   <div className="space-y-2">
-                    {section.fields.map(field => {
-                      const locked = section.entries.length > 0;
-
-                      return (
+                    {section.fields.map(field => (
                         <div key={field.id} className="flex items-center gap-2 p-2 border border-border/50 rounded">
                           <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
                           <div className="flex-1 space-y-1">
@@ -194,7 +203,6 @@ export function EditSectionTab() {
                               <Select
                                 value={field.type}
                                 onValueChange={v => handleFieldTypeChange(section.id, field.id, v as FieldType)}
-                                disabled={locked}
                               >
                                 <SelectTrigger className="h-8 w-[120px] text-xs">
                                   <SelectValue />
@@ -235,9 +243,6 @@ export function EditSectionTab() {
                                   <SelectItem value="link" className="text-xs">Link</SelectItem>
                                 </SelectContent>
                               </Select>
-                              {locked && (
-                                <span className="text-[10px] text-amber-600">Locked (has entries)</span>
-                              )}
                             </div>
                           </div>
                           <Button
@@ -245,14 +250,11 @@ export function EditSectionTab() {
                             size="icon"
                             className="h-7 w-7 shrink-0"
                             onClick={() => handleRemoveField(section.id, field.id)}
-                            disabled={locked}
-                            title={locked ? 'Remove entries first to delete fields' : 'Delete field'}
                           >
                             <X className="h-3.5 w-3.5" />
                           </Button>
                         </div>
-                      );
-                    })}
+                    ))}
                   </div>
                 </div>
 

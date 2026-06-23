@@ -5,7 +5,6 @@ import {
   Field,
   Entry,
   FieldValue,
-  TemplateId,
   UIState,
   HistoryEntry,
   CustomizationSettings,
@@ -27,7 +26,7 @@ interface ResumeStore {
   setCurrentResumeId: (id: string | null) => void;
   getCurrentResume: () => Resume | undefined;
   updateResume: (id: string, updates: Partial<Resume>) => void;
-  createResume: (title: string, templateId: TemplateId) => string;
+  createResume: (title: string) => string;
   deleteResume: (id: string) => void;
   renameResume: (id: string, title: string) => void;
   duplicateResume: (id: string) => void;
@@ -84,6 +83,7 @@ function createDefaultEntry(fields: Field[]): Entry {
         break;
       case 'list':
       case 'multiselect':
+      case 'tags':
         values[field.id] = [];
         break;
       case 'number':
@@ -129,7 +129,7 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
     ui: { ...state.ui, unsavedChanges: true },
   })),
 
-  createResume: (title, templateId) => {
+  createResume: (title) => {
     const id = generateId();
     const now = new Date().toISOString();
     const resume: Resume = {
@@ -147,7 +147,6 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
       },
       sections: [],
       customization: { ...DEFAULT_CUSTOMIZATION },
-      templateId,
       createdAt: now,
       updatedAt: now,
     };

@@ -37,6 +37,7 @@ import {
 import { SectionForm } from '@/components/sections/section-form';
 import { ChevronDown, Eye, EyeOff, Plus, Trash2, Copy } from 'lucide-react';
 import { BUILT_IN_SECTION_PRESETS, createSectionFromPreset, createBlankSection } from '@/data/built-in-sections';
+import { SECTION_TYPE_DEFINITIONS, getSectionTypeDefinition } from '@/data/section-types';
 
 export function ContentTab() {
   const getCurrentResume = useResumeStore(s => s.getCurrentResume);
@@ -85,25 +86,21 @@ export function ContentTab() {
               <DialogDescription>Choose a section type or create a custom one.</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-2 gap-3">
-              {BUILT_IN_SECTION_PRESETS.map(preset => (
-                <Button
-                  key={preset.type}
-                  variant="outline"
-                  className="h-auto py-4 flex-col gap-1"
-                  onClick={() => handleAddPreset(preset.type)}
-                >
-                  <span className="text-sm font-medium">{preset.title}</span>
-                  <span className="text-xs text-muted-foreground">{preset.renderer}</span>
-                </Button>
-              ))}
-              <Button
-                variant="outline"
-                className="h-auto py-4 flex-col gap-1 border-dashed"
-                onClick={() => { setShowAddDialog(false); setShowCustomDialog(true); }}
-              >
-                <span className="text-sm font-medium">Custom Section</span>
-                <span className="text-xs text-muted-foreground">Define your own fields</span>
-              </Button>
+              {SECTION_TYPE_DEFINITIONS.map(def => {
+                const Icon = def.icon;
+                return (
+                  <Button
+                    key={def.type}
+                    variant="outline"
+                    className="h-auto py-3 flex-col gap-1"
+                    onClick={() => def.type === 'custom' ? (() => { setShowAddDialog(false); setShowCustomDialog(true); })() : handleAddPreset(def.type)}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className="text-sm font-medium">{def.title}</span>
+                    <span className="text-xs text-muted-foreground">{def.repeatable ? 'Multiple entries' : 'Single entry'}</span>
+                  </Button>
+                );
+              })}
             </div>
           </DialogContent>
         </Dialog>
@@ -157,9 +154,18 @@ export function ContentTab() {
             <AccordionItem key={section.id} value={section.id} className="border border-border/50 rounded-lg overflow-hidden">
               <div className="flex items-center">
                 <AccordionTrigger className="flex-1 px-3 py-2 text-sm hover:no-underline">
-                  <span className={section.hidden ? 'text-muted-foreground line-through' : ''}>
-                    {section.title}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {(() => {
+                      if (!section.type) return null;
+                      const def = getSectionTypeDefinition(section.type);
+                      if (!def) return null;
+                      const Icon = def.icon;
+                      return <Icon className="h-4 w-4 text-muted-foreground shrink-0" />;
+                    })()}
+                    <span className={section.hidden ? 'text-muted-foreground line-through' : ''}>
+                      {section.title}
+                    </span>
+                  </div>
                 </AccordionTrigger>
                 <div className="flex items-center gap-1 pr-2 shrink-0">
                   <Button
