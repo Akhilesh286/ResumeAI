@@ -65,15 +65,17 @@ export function SectionForm({ section, onUpdateSection, onUpdateEntry, onAddEntr
       <Accordion type="multiple" className="space-y-2">
         {section.entries.map((entry, idx) => (
           <AccordionItem key={entry.id} value={entry.id} className="border border-border/50 rounded-lg overflow-hidden">
-            <AccordionTrigger className="px-3 py-2 text-sm hover:no-underline">
-              <div className="flex items-center justify-between w-full pr-2">
+            <div className="flex items-center">
+              <AccordionTrigger className="flex-1 px-3 py-2 text-sm hover:no-underline">
                 <span>{entry.values[section.fields[0]?.id] ? String(entry.values[section.fields[0]?.id]) : `Entry ${idx + 1}`}</span>
+              </AccordionTrigger>
+              <div className="pr-2 shrink-0">
                 <AlertDialog open={deleteEntryId === entry.id} onOpenChange={open => !open && setDeleteEntryId(null)}>
                   <AlertDialogTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 shrink-0"
+                      className="h-7 w-7"
                       onClick={e => { e.stopPropagation(); setDeleteEntryId(entry.id); }}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
@@ -91,7 +93,7 @@ export function SectionForm({ section, onUpdateSection, onUpdateEntry, onAddEntr
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
-            </AccordionTrigger>
+            </div>
             <AccordionContent>
               <EntryForm
                 fields={section.fields}

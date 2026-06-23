@@ -123,6 +123,21 @@ body {
   color-scheme: light;
 }
 
+.preview-container span[class],
+.preview-container a {
+  -webkit-touch-callout: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.preview-container a[href^="mailto:"],
+.preview-container a[href^="tel:"] {
+  pointer-events: none;
+  text-decoration: none;
+  color: inherit;
+  cursor: text;
+}
+
 @media print {
   @page {
     size: A4;
