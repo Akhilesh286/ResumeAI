@@ -1,6 +1,10 @@
 "use client";
 
 import { useResumeStore } from "@/lib/useResumeStore";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 
 export function ExperienceForm() {
   const { resume, addExperience, updateExperience, removeExperience } = useResumeStore();
@@ -9,111 +13,116 @@ export function ExperienceForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-white uppercase tracking-wider">Experience</h3>
-        <button onClick={addExperience} className="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-0.5 rounded">
-          + Add
-        </button>
+        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">Experience</h3>
+        <Button onClick={addExperience} size="xs">
+          <PlusIcon className="size-3" />
+          Add
+        </Button>
       </div>
       {items.length === 0 && (
-        <p className="text-[10px] text-gray-500 italic">No experience added yet.</p>
+        <p className="text-xs text-muted-foreground italic">No experience added yet.</p>
       )}
       {items.map((exp) => (
-        <div key={exp.id} className="bg-gray-700/50 rounded p-2.5 space-y-2 border border-gray-600">
+        <div key={exp.id} className="border border-border rounded-lg p-3 space-y-2 bg-muted/30">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">Position</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">Position</label>
+              <Input
                 value={exp.position}
                 onChange={(e) => updateExperience(exp.id, { position: e.target.value })}
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">Company</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">Company</label>
+              <Input
                 value={exp.company}
                 onChange={(e) => updateExperience(exp.id, { company: e.target.value })}
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
               />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">Start</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">Start</label>
+              <Input
                 value={exp.startDate}
                 onChange={(e) => updateExperience(exp.id, { startDate: e.target.value })}
                 placeholder="e.g. Jan 2020"
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">End</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">End</label>
+              <Input
                 value={exp.current ? "" : exp.endDate}
                 onChange={(e) => updateExperience(exp.id, { endDate: e.target.value })}
                 placeholder="e.g. Mar 2023"
                 disabled={exp.current}
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none disabled:opacity-40"
               />
             </div>
             <div className="flex items-end pb-1">
-              <label className="flex items-center gap-1.5 text-[10px] text-gray-400 cursor-pointer">
-                <input
-                  type="checkbox"
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
+                <Checkbox
                   checked={exp.current}
-                  onChange={(e) => updateExperience(exp.id, { current: e.target.checked, endDate: e.target.checked ? "" : exp.endDate })}
-                  className="accent-blue-500"
+                  onCheckedChange={(checked) =>
+                    updateExperience(exp.id, {
+                      current: checked === true,
+                      endDate: checked === true ? "" : exp.endDate,
+                    })
+                  }
                 />
                 Current
               </label>
             </div>
           </div>
           <div>
-            <label className="block text-[10px] text-gray-400 mb-0.5">Location</label>
-            <input
+            <label className="text-[10px] text-muted-foreground mb-0.5 block">Location</label>
+            <Input
               value={exp.location}
               onChange={(e) => updateExperience(exp.id, { location: e.target.value })}
-              className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-[10px] text-gray-400 mb-0.5">Bullet points</label>
+            <label className="text-[10px] text-muted-foreground mb-0.5 block">Bullet points</label>
             {exp.bullets.map((bullet, bi) => (
               <div key={bi} className="flex gap-1 mb-1">
-                <input
+                <Input
                   value={bullet}
                   onChange={(e) => {
                     const bullets = [...exp.bullets];
                     bullets[bi] = e.target.value;
                     updateExperience(exp.id, { bullets });
                   }}
-                  className="flex-1 bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
+                  className="flex-1"
                 />
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => {
                     const bullets = exp.bullets.filter((_, i) => i !== bi);
                     updateExperience(exp.id, { bullets });
                   }}
-                  className="text-gray-500 hover:text-red-400 text-xs px-1"
                 >
-                  ×
-                </button>
+                  <XIcon className="size-3" />
+                </Button>
               </div>
             ))}
-            <button
+            <Button
+              variant="link"
+              size="xs"
               onClick={() => updateExperience(exp.id, { bullets: [...exp.bullets, ""] })}
-              className="text-[10px] text-blue-400 hover:text-blue-300 mt-1"
+              className="mt-1"
             >
-              + Add bullet
-            </button>
+              <PlusIcon className="size-3" />
+              Add bullet
+            </Button>
           </div>
-          <button
+          <Button
+            variant="destructive"
+            size="xs"
             onClick={() => removeExperience(exp.id)}
-            className="text-[10px] text-red-400 hover:text-red-300"
           >
+            <Trash2Icon className="size-3" />
             Remove
-          </button>
+          </Button>
         </div>
       ))}
     </div>

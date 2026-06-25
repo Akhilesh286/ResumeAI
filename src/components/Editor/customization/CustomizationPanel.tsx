@@ -1,6 +1,16 @@
 "use client";
 
 import { useResumeStore } from "@/lib/useResumeStore";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const FONTS = [
   "Inter, sans-serif",
@@ -34,104 +44,123 @@ export function CustomizationPanel() {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-xs font-semibold text-white uppercase tracking-wider">Customization</h3>
+      <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">Customization</h3>
 
       {/* Theme Color */}
       <div>
-        <label className="block text-[10px] text-gray-400 mb-1">Primary Color</label>
+        <label className="text-xs text-muted-foreground mb-1 block">Primary Color</label>
         <div className="flex items-center gap-2">
           <input
             type="color"
             value={c.primaryColor}
             onChange={(e) => setCustomization({ primaryColor: e.target.value })}
-            className="w-8 h-8 rounded cursor-pointer border border-gray-600"
+            className="w-8 h-8 rounded cursor-pointer border border-border"
           />
-          <input
+          <Input
             value={c.primaryColor}
             onChange={(e) => setCustomization({ primaryColor: e.target.value })}
-            className="flex-1 bg-gray-700 text-white text-xs px-2 py-1.5 rounded border border-gray-600 focus:border-blue-500 focus:outline-none font-mono"
+            className="flex-1 font-mono"
           />
         </div>
       </div>
 
       {/* Font */}
       <div>
-        <label className="block text-[10px] text-gray-400 mb-1">Font</label>
-        <select
+        <label className="text-xs text-muted-foreground mb-1 block">Font</label>
+        <Select
           value={c.fontFamily}
-          onChange={(e) => setCustomization({ fontFamily: e.target.value })}
-          className="w-full bg-gray-700 text-white text-xs px-2 py-1.5 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
+          onValueChange={(v) => v && setCustomization({ fontFamily: v })}
         >
-          {FONTS.map((f) => (
-            <option key={f} value={f}>{f.split(",")[0]}</option>
-          ))}
-        </select>
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {FONTS.map((f) => (
+              <SelectItem key={f} value={f}>
+                {f.split(",")[0]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Font Size */}
       <div>
-        <label className="block text-[10px] text-gray-400 mb-1">Font Size: {c.fontSize}pt</label>
-        <input
-          type="range"
-          min="8"
-          max="14"
-          step="0.5"
-          value={c.fontSize}
-          onChange={(e) => setCustomization({ fontSize: parseFloat(e.target.value) })}
-          className="w-full accent-blue-500"
+        <label className="text-xs text-muted-foreground mb-1 block">
+          Font Size: {c.fontSize}pt
+        </label>
+        <Slider
+          value={[c.fontSize]}
+          onValueChange={(v) => {
+            const val = Array.isArray(v) ? v[0] : v;
+            setCustomization({ fontSize: val });
+          }}
+          min={8}
+          max={14}
+          step={0.5}
         />
       </div>
 
       {/* Section Spacing */}
       <div>
-        <label className="block text-[10px] text-gray-400 mb-1">Section Spacing: {c.sectionSpacing}px</label>
-        <input
-          type="range"
-          min="8"
-          max="32"
-          value={c.sectionSpacing}
-          onChange={(e) => setCustomization({ sectionSpacing: parseInt(e.target.value) })}
-          className="w-full accent-blue-500"
+        <label className="text-xs text-muted-foreground mb-1 block">
+          Section Spacing: {c.sectionSpacing}px
+        </label>
+        <Slider
+          value={[c.sectionSpacing]}
+          onValueChange={(v) => {
+            const val = Array.isArray(v) ? v[0] : v;
+            setCustomization({ sectionSpacing: val });
+          }}
+          min={8}
+          max={32}
         />
       </div>
 
       {/* Page Margin */}
       <div>
-        <label className="block text-[10px] text-gray-400 mb-1">Page Margin: {c.pageMargin}px</label>
-        <input
-          type="range"
-          min="20"
-          max="80"
-          value={c.pageMargin}
-          onChange={(e) => setCustomization({ pageMargin: parseInt(e.target.value) })}
-          className="w-full accent-blue-500"
+        <label className="text-xs text-muted-foreground mb-1 block">
+          Page Margin: {c.pageMargin}px
+        </label>
+        <Slider
+          value={[c.pageMargin]}
+          onValueChange={(v) => {
+            const val = Array.isArray(v) ? v[0] : v;
+            setCustomization({ pageMargin: val });
+          }}
+          min={20}
+          max={80}
         />
       </div>
 
       {/* Line Height */}
       <div>
-        <label className="block text-[10px] text-gray-400 mb-1">Line Height: {c.lineHeight}</label>
-        <input
-          type="range"
-          min="1"
-          max="2"
-          step="0.1"
-          value={c.lineHeight}
-          onChange={(e) => setCustomization({ lineHeight: parseFloat(e.target.value) })}
-          className="w-full accent-blue-500"
+        <label className="text-xs text-muted-foreground mb-1 block">
+          Line Height: {c.lineHeight}
+        </label>
+        <Slider
+          value={[c.lineHeight]}
+          onValueChange={(v) => {
+            const val = Array.isArray(v) ? v[0] : v;
+            setCustomization({ lineHeight: val });
+          }}
+          min={1}
+          max={2}
+          step={0.1}
         />
       </div>
 
       {/* Section Visibility */}
       <div>
-        <label className="block text-[10px] text-gray-400 mb-2">Visible Sections</label>
+        <label className="text-xs text-muted-foreground mb-2 block">Visible Sections</label>
         {sections.map((s) => (
-          <label key={s.key} className="flex items-center gap-2 text-xs text-gray-300 mb-1.5 cursor-pointer">
-            <input
-              type="checkbox"
+          <label
+            key={s.key}
+            className="flex items-center gap-2 text-xs text-muted-foreground mb-1.5 cursor-pointer"
+          >
+            <Checkbox
               checked={!!c[s.key]}
-              onChange={() => toggleSection(s.key)}
-              className="accent-blue-500"
+              onCheckedChange={() => toggleSection(s.key)}
             />
             {s.label}
           </label>

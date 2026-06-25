@@ -1,6 +1,9 @@
 "use client";
 
 import { useResumeStore } from "@/lib/useResumeStore";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 
 export function ProjectsForm() {
   const { resume, addProject, updateProject, removeProject } = useResumeStore();
@@ -8,86 +11,88 @@ export function ProjectsForm() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-white uppercase tracking-wider">Projects</h3>
-        <button onClick={addProject} className="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-0.5 rounded">
-          + Add
-        </button>
+        <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">Projects</h3>
+        <Button onClick={addProject} size="xs">
+          <PlusIcon className="size-3" />
+          Add
+        </Button>
       </div>
       {resume.projects.length === 0 && (
-        <p className="text-[10px] text-gray-500 italic">No projects added yet.</p>
+        <p className="text-xs text-muted-foreground italic">No projects added yet.</p>
       )}
       {resume.projects.map((proj) => (
-        <div key={proj.id} className="bg-gray-700/50 rounded p-2.5 space-y-2 border border-gray-600">
+        <div key={proj.id} className="border border-border rounded-lg p-3 space-y-2 bg-muted/30">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">Project Name</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">Project Name</label>
+              <Input
                 value={proj.name}
                 onChange={(e) => updateProject(proj.id, { name: e.target.value })}
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">Role</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">Role</label>
+              <Input
                 value={proj.role}
                 onChange={(e) => updateProject(proj.id, { role: e.target.value })}
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">Start</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">Start</label>
+              <Input
                 value={proj.startDate}
                 onChange={(e) => updateProject(proj.id, { startDate: e.target.value })}
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] text-gray-400 mb-0.5">End</label>
-              <input
+              <label className="text-[10px] text-muted-foreground mb-0.5 block">End</label>
+              <Input
                 value={proj.endDate}
                 onChange={(e) => updateProject(proj.id, { endDate: e.target.value })}
-                className="w-full bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[10px] text-gray-400 mb-0.5">Bullet points</label>
+            <label className="text-[10px] text-muted-foreground mb-0.5 block">Bullet points</label>
             {proj.bullets.map((bullet, bi) => (
               <div key={bi} className="flex gap-1 mb-1">
-                <input
+                <Input
                   value={bullet}
                   onChange={(e) => {
                     const bullets = [...proj.bullets];
                     bullets[bi] = e.target.value;
                     updateProject(proj.id, { bullets });
                   }}
-                  className="flex-1 bg-gray-700 text-white text-xs px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
+                  className="flex-1"
                 />
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => {
                     const bullets = proj.bullets.filter((_, i) => i !== bi);
                     updateProject(proj.id, { bullets });
                   }}
-                  className="text-gray-500 hover:text-red-400 text-xs px-1"
                 >
-                  ×
-                </button>
+                  <XIcon className="size-3" />
+                </Button>
               </div>
             ))}
-            <button
+            <Button
+              variant="link"
+              size="xs"
               onClick={() => updateProject(proj.id, { bullets: [...proj.bullets, ""] })}
-              className="text-[10px] text-blue-400 hover:text-blue-300 mt-1"
+              className="mt-1"
             >
-              + Add bullet
-            </button>
+              <PlusIcon className="size-3" />
+              Add bullet
+            </Button>
           </div>
-          <button onClick={() => removeProject(proj.id)} className="text-[10px] text-red-400 hover:text-red-300">
+          <Button variant="destructive" size="xs" onClick={() => removeProject(proj.id)}>
+            <Trash2Icon className="size-3" />
             Remove
-          </button>
+          </Button>
         </div>
       ))}
     </div>
