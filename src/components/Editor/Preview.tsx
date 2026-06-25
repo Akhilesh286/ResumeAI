@@ -12,7 +12,7 @@ export function Preview() {
   const previewRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [exporting, setExporting] = useState(false);
-  const [zoom, setZoom] = useState(0.6);
+  const [zoom, setZoom] = useState(1);
 
   const handleExport = async () => {
     if (!previewRef.current) return;

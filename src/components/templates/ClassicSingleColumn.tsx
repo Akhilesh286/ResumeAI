@@ -34,10 +34,11 @@ export function ClassicSingleColumn({
         padding: `${margin}px ${margin}px`,
         color: "#1a1a1a",
         backgroundColor: "#ffffff",
-        width: "794px",
-        minHeight: "1123px",
+        width: "794px",       // A4 width
+        minHeight: "1123px",  // A4 height
         transform: `scale(${scale})`,
-        transformOrigin: "top left",
+        transformOrigin: "top center",
+        flexShrink: 0,
       }}
     >
       {/* Header / Contact */}

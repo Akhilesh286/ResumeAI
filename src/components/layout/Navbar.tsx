@@ -62,26 +62,39 @@ export function Navbar() {
           <span className="hidden sm:inline">Fullscreen</span>
         </Button>
         <DialogContent
-          className="max-w-[100vw] w-screen h-dvh p-0 overflow-hidden rounded-none"
-          showCloseButton={false}
-        >
-          <DialogClose
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="absolute top-3 right-3 z-10"
-              />
-            }
-          >
-            <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
-          </DialogClose>
-          <DialogTitle className="sr-only">Resume Preview</DialogTitle>
-          <div className="flex items-center justify-center w-full h-full overflow-auto bg-muted p-4">
-            <ClassicSingleColumn resume={resume} />
-          </div>
-        </DialogContent>
+  className="
+    w-full
+    h-full
+    overflow-hidden
+    bg-transparent
+  "
+  showCloseButton={false}
+>
+  {/* Close Button */}
+  <DialogClose
+    render={
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="absolute top-4 right-4 z-20 rounded-full"
+      />
+    }
+  >
+    <XIcon className="size-4" />
+  </DialogClose>
+
+  {/* Preview Area */}
+  <div className="h-full w-full overflow-auto bg-transparent">
+    <div className="min-h-full flex justify-center items-start py-10 px-16">
+      <div className="shadow-2xl bg-white">
+        <ClassicSingleColumn
+          resume={resume}
+          scale={1}
+        />
+      </div>
+    </div>
+  </div>
+</DialogContent>
       </Dialog>
     </nav>
   );
