@@ -6,8 +6,9 @@ import { useRef, useState } from "react";
 import { exportPdf } from "@/lib/exportPdf";
 
 export function Preview() {
-  const { resume } = useResumeStore();
+  const { resume, importResume } = useResumeStore();
   const previewRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [exporting, setExporting] = useState(false);
   const [zoom, setZoom] = useState(0.6);
 
@@ -24,6 +25,32 @@ export function Preview() {
     } finally {
       setExporting(false);
     }
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(resume, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${resume.contact.fullName.replace(/\s+/g, "_") || "resume"}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target?.result as string);
+        importResume(data);
+      } catch (err) {
+        console.error("JSON import failed:", err);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
   };
 
   const pageHeight = 1123;
@@ -48,13 +75,34 @@ export function Preview() {
             +
           </button>
         </div>
-        <button
-          onClick={handleExport}
-          disabled={exporting}
-          className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs px-4 py-1.5 rounded font-medium"
-        >
-          {exporting ? "Exporting..." : "Download PDF"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleExportJson}
+            className="bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded font-medium"
+          >
+            Export JSON
+          </button>
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded font-medium"
+          >
+            Import JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleImportJson}
+            className="hidden"
+          />
+          <button
+            onClick={handleExport}
+            disabled={exporting}
+            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs px-4 py-1.5 rounded font-medium"
+          >
+            {exporting ? "Exporting..." : "Download PDF"}
+          </button>
+        </div>
       </div>
 
       {/* Preview Area */}
