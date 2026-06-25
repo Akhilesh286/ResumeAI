@@ -11,10 +11,12 @@ import {
   DialogTitle,
   DialogClose,
 } from "@/components/ui/dialog";
-import { MaximizeIcon, FileTextIcon, XIcon } from "lucide-react";
+import { MaximizeIcon, FileTextIcon, XIcon, SunIcon, MoonIcon } from "lucide-react";
+import { useTheme } from "@/lib/ThemeProvider";
 
 export function Navbar() {
   const { resume } = useResumeStore();
+  const { theme, toggleTheme } = useTheme();
   const [title, setTitle] = useState("Untitled Resume");
   const [editing, setEditing] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -56,11 +58,16 @@ export function Navbar() {
         )}
       </div>
 
-      <Dialog open={fullscreen} onOpenChange={setFullscreen}>
-        <Button variant="outline" size="sm" onClick={() => setFullscreen(true)}>
-          <MaximizeIcon className="size-4" />
-          <span className="hidden sm:inline">Fullscreen</span>
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="icon-sm" onClick={toggleTheme} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
+          {theme === "dark" ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
         </Button>
+
+        <Dialog open={fullscreen} onOpenChange={setFullscreen}>
+          <Button variant="outline" size="sm" onClick={() => setFullscreen(true)}>
+            <MaximizeIcon className="size-4" />
+            <span className="hidden sm:inline">Fullscreen</span>
+          </Button>
         <DialogContent
   className="
     w-full
@@ -96,6 +103,7 @@ export function Navbar() {
   </div>
 </DialogContent>
       </Dialog>
+      </div>
     </nav>
   );
 }

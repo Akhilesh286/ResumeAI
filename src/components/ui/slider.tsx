@@ -1,52 +1,58 @@
-import { Slider as SliderPrimitive } from "@base-ui/react/slider"
+"use client";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
+
+interface SliderProps {
+  className?: string;
+  value?: number[];
+  defaultValue?: number[];
+  onValueChange?: (value: number[]) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+}
 
 function Slider({
   className,
-  defaultValue,
   value,
+  onValueChange,
   min = 0,
   max = 100,
-  ...props
-}: SliderPrimitive.Root.Props) {
-  const _values = Array.isArray(value)
-    ? value
-    : Array.isArray(defaultValue)
-      ? defaultValue
-      : [min, max]
+  step,
+  disabled,
+}: SliderProps) {
+  const val = Array.isArray(value) ? value[0] : min;
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
 
   return (
-    <SliderPrimitive.Root
-      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
-      data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
+    <input
+      type="range"
       min={min}
       max={max}
-      thumbAlignment="edge"
-      {...props}
-    >
-      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
-        <SliderPrimitive.Track
-          data-slot="slider-track"
-          className="relative grow rounded-full bg-border select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
-        >
-          <SliderPrimitive.Indicator
-            data-slot="slider-range"
-            className="bg-primary rounded-full select-none data-horizontal:h-full data-vertical:w-full"
-          />
-          {Array.from({ length: _values.length }, (_, index) => (
-            <SliderPrimitive.Thumb
-              data-slot="slider-thumb"
-              key={index}
-              className="block size-3 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
-            />
-          ))}
-        </SliderPrimitive.Track>
-      </SliderPrimitive.Control>
-    </SliderPrimitive.Root>
-  )
+      step={step}
+      value={val}
+      disabled={disabled}
+      onChange={(e) => onValueChange?.([Number(e.target.value)])}
+      className={cn(
+        "w-full h-1.5 appearance-none rounded-full cursor-pointer disabled:opacity-50",
+        "[&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-border",
+        "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:rounded-full",
+        "[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-ring [&::-webkit-slider-thumb]:bg-white",
+        "[&::-webkit-slider-thumb]:mt-[-3px]",
+        "[&::-webkit-slider-thumb]:ring-ring/50 [&::-webkit-slider-thumb]:transition-[color,box-shadow]",
+        "[&::-webkit-slider-thumb]:hover:ring-3 [&::-webkit-slider-thumb]:focus-visible:ring-3 [&::-webkit-slider-thumb]:focus-visible:outline-hidden",
+        "[&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-border",
+        "[&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full",
+        "[&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-ring [&::-moz-range-thumb]:bg-white",
+        "[&::-moz-range-thumb]:hover:ring-3 [&::-moz-range-thumb]:focus-visible:ring-3",
+        className,
+      )}
+      style={{
+        background: `linear-gradient(to right, var(--color-primary) ${pct}%, transparent ${pct}%)`,
+      }}
+    />
+  );
 }
 
-export { Slider }
+export { Slider };
