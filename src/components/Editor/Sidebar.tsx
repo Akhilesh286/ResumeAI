@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useResumeStore } from "@/lib/useResumeStore";
 import { ContactForm } from "@/components/Editor/sections/ContactForm";
 import { SummaryForm } from "@/components/Editor/sections/SummaryForm";
 import { ExperienceForm } from "@/components/Editor/sections/ExperienceForm";
@@ -20,6 +21,15 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import {
   UserIcon,
   FileTextIcon,
   BriefcaseIcon,
@@ -33,23 +43,34 @@ import {
   LayoutListIcon,
   ChevronRightIcon,
   ArrowLeftIcon,
+  EyeIcon,
+  EyeOffIcon,
+  Trash2Icon,
+  PlusIcon,
 } from "lucide-react";
+import type { ResumeCustomization } from "@/data/resume";
 
-const sections = [
-  { id: "contact", label: "Contact", icon: UserIcon },
-  { id: "summary", label: "Summary", icon: FileTextIcon },
-  { id: "experience", label: "Experience", icon: BriefcaseIcon },
-  { id: "education", label: "Education", icon: GraduationCapIcon },
-  { id: "skills", label: "Skills", icon: WrenchIcon },
-  { id: "certifications", label: "Certifications", icon: AwardIcon },
-  { id: "languages", label: "Languages", icon: GlobeIcon },
-  { id: "projects", label: "Projects", icon: FolderKanbanIcon },
-  { id: "references", label: "References", icon: UsersIcon },
-] as const;
+interface SectionDef {
+  id: string;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+  showKey: keyof ResumeCustomization;
+  isList: boolean;
+}
 
-type SectionId = (typeof sections)[number]["id"];
+const sections: SectionDef[] = [
+  { id: "contact", label: "Contact", icon: UserIcon, showKey: "showSummary", isList: false },
+  { id: "summary", label: "Summary", icon: FileTextIcon, showKey: "showSummary", isList: false },
+  { id: "experience", label: "Experience", icon: BriefcaseIcon, showKey: "showExperience", isList: true },
+  { id: "education", label: "Education", icon: GraduationCapIcon, showKey: "showEducation", isList: true },
+  { id: "skills", label: "Skills", icon: WrenchIcon, showKey: "showSkills", isList: true },
+  { id: "certifications", label: "Certifications", icon: AwardIcon, showKey: "showCertifications", isList: true },
+  { id: "languages", label: "Languages", icon: GlobeIcon, showKey: "showLanguages", isList: true },
+  { id: "projects", label: "Projects", icon: FolderKanbanIcon, showKey: "showProjects", isList: true },
+  { id: "references", label: "References", icon: UsersIcon, showKey: "showReferences", isList: true },
+];
 
-const formComponents: Record<SectionId, React.FC> = {
+const formComponents: Record<string, React.FC> = {
   contact: ContactForm,
   summary: SummaryForm,
   experience: ExperienceForm,
@@ -61,11 +82,109 @@ const formComponents: Record<SectionId, React.FC> = {
   references: ReferencesForm,
 };
 
-export function Sidebar() {
-  const [activeTab, setActiveTab] = useState<"content" | "customization">("content");
-  const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+const addFns: Record<string, () => void> = {
+  experience: () => {},
+  education: () => {},
+  skills: () => {},
+  certifications: () => {},
+  languages: () => {},
+  projects: () => {},
+  references: () => {},
+};
 
+const clearFns: Record<string, () => void> = {
+  summary: () => {},
+  experience: () => {},
+  education: () => {},
+  skills: () => {},
+  certifications: () => {},
+  languages: () => {},
+  projects: () => {},
+  references: () => {},
+};
+
+export function Sidebar() {
+  const {
+    resume,
+    setCustomization,
+    setSummary,
+    addExperience,
+    removeExperience,
+    addEducation,
+    removeEducation,
+    addSkill,
+    removeSkill,
+    addCertification,
+    removeCertification,
+    addLanguage,
+    removeLanguage,
+    addProject,
+    removeProject,
+    addReference,
+    removeReference,
+  } = useResumeStore();
+
+  addFns.experience = addExperience;
+  addFns.education = addEducation;
+  addFns.skills = addSkill;
+  addFns.certifications = addCertification;
+  addFns.languages = addLanguage;
+  addFns.projects = addProject;
+  addFns.references = addReference;
+
+  clearFns.summary = () => setSummary({ content: "" });
+  clearFns.experience = () => resume.experience.forEach((e) => removeExperience(e.id));
+  clearFns.education = () => resume.education.forEach((e) => removeEducation(e.id));
+  clearFns.skills = () => resume.skills.forEach((s) => removeSkill(s.id));
+  clearFns.certifications = () => resume.certifications.forEach((c) => removeCertification(c.id));
+  clearFns.languages = () => resume.languages.forEach((l) => removeLanguage(l.id));
+  clearFns.projects = () => resume.projects.forEach((p) => removeProject(p.id));
+  clearFns.references = () => resume.references.forEach((r) => removeReference(r.id));
+
+  const [activeTab, setActiveTab] = useState<"content" | "customization">("content");
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [addedSections, setAddedSections] = useState<Set<string>>(new Set(["contact"]));
+  const [sectionToDelete, setSectionToDelete] = useState<SectionDef | null>(null);
+
+  const c = resume.customization;
   const ActiveForm = activeSection ? formComponents[activeSection] : null;
+
+  const visibleSections = sections.filter((s) => addedSections.has(s.id));
+
+  const availableSections = sections.filter(
+    (s) => s.id !== "contact" && !addedSections.has(s.id)
+  );
+
+  const handleAddSection = (sec: SectionDef) => {
+    setAddedSections((prev) => new Set(prev).add(sec.id));
+    setCustomization({ [sec.showKey]: true });
+    if (addFns[sec.id]) addFns[sec.id]();
+    setAddDialogOpen(false);
+    setActiveSection(sec.id);
+  };
+
+  const handleToggleVisibility = (sec: SectionDef) => {
+    setCustomization({ [sec.showKey]: !c[sec.showKey] });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!sectionToDelete) return;
+    const sec = sectionToDelete;
+    setAddedSections((prev) => {
+      const next = new Set(prev);
+      next.delete(sec.id);
+      return next;
+    });
+    if (clearFns[sec.id]) clearFns[sec.id]();
+    setCustomization({ [sec.showKey]: false });
+    if (activeSection === sec.id) setActiveSection(null);
+    setSectionToDelete(null);
+  };
+
+  const handleCancelDelete = () => {
+    setSectionToDelete(null);
+  };
 
   return (
     <div className="w-[40%] min-w-[320px] max-w-[480px] border-r border-border bg-card flex flex-col">
@@ -93,20 +212,69 @@ export function Sidebar() {
             <TabsContent value="content">
               {activeSection === null ? (
                 <div className="space-y-1">
-                  {sections.map((sec) => {
+                  {visibleSections.map((sec) => {
                     const Icon = sec.icon;
+                    const isVisible = sec.id === "contact" || c[sec.showKey];
                     return (
-                      <button
+                      <div
                         key={sec.id}
+                        className="flex items-center gap-1 rounded-lg hover:bg-muted/50 cursor-pointer"
                         onClick={() => setActiveSection(sec.id)}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors text-left"
                       >
-                        <Icon className="size-4 text-primary" />
-                        <span className="flex-1">{sec.label}</span>
-                        <ChevronRightIcon className="size-4" />
-                      </button>
+                        <div className="flex-1 flex items-center gap-3 px-3 py-2.5 text-sm text-muted-foreground">
+                          <Icon className="size-4 text-primary shrink-0" />
+                          <span className="flex-1">{sec.label}</span>
+                        </div>
+                        {sec.id !== "contact" && (
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); handleToggleVisibility(sec); }}
+                              className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+                              title={isVisible ? "Hide in preview" : "Show in preview"}
+                            >
+                              {isVisible ? <EyeIcon className="size-4" /> : <EyeOffIcon className="size-4" />}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); setSectionToDelete(sec); }}
+                              className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-red-400"
+                              title="Remove section"
+                            >
+                              <Trash2Icon className="size-4" />
+                            </button>
+                          </div>
+                        )}
+                        <ChevronRightIcon className="size-4 text-muted-foreground shrink-0 pr-1" />
+                      </div>
                     );
                   })}
+                  {availableSections.length > 0 && (
+                    <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+                      <DialogTrigger render={<Button variant="outline" size="sm" className="w-full mt-3" />}>
+                        <PlusIcon className="size-3.5" />
+                        Add Section
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-sm">
+                        <DialogTitle className="text-sm font-semibold">Add a Section</DialogTitle>
+                        <div className="space-y-1 mt-2">
+                          {availableSections.map((sec) => {
+                            const Icon = sec.icon;
+                            return (
+                              <button
+                                key={sec.id}
+                                onClick={() => handleAddSection(sec)}
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors text-left"
+                              >
+                                <Icon className="size-4 text-primary" />
+                                <span>{sec.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -128,10 +296,10 @@ export function Sidebar() {
                       onClick={() => setActiveSection(null)}
                       className="w-fit"
                       size="sm"
-                      >
+                    >
                       Done
                     </Button>
-                    </div>
+                  </div>
                 </div>
               )}
             </TabsContent>
@@ -142,6 +310,25 @@ export function Sidebar() {
           </div>
         </ScrollArea>
       </Tabs>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={sectionToDelete !== null} onOpenChange={(open) => { if (!open) setSectionToDelete(null); }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogTitle>Delete Section</DialogTitle>
+          <DialogDescription>
+            Are you sure you want to remove <strong>{sectionToDelete?.label}</strong>?
+            All data in this section will be permanently deleted.
+          </DialogDescription>
+          <DialogFooter className="mt-4">
+            <DialogClose render={<Button variant="outline" />}>
+              Cancel
+            </DialogClose>
+            <Button variant="destructive" onClick={handleConfirmDelete}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useResumeStore } from "@/lib/useResumeStore";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import {
   Select,
@@ -23,27 +22,46 @@ const FONTS = [
   "Segoe UI, sans-serif",
 ];
 
+function SliderField({
+  label,
+  value,
+  display,
+  onChange,
+  min,
+  max,
+  step,
+}: {
+  label: string;
+  value: number;
+  display?: string;
+  onChange: (v: number) => void;
+  min: number;
+  max: number;
+  step?: number;
+}) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1">
+        <label className="text-xs text-muted-foreground">{label}</label>
+        <span className="text-xs font-mono text-foreground">{display ?? value}</span>
+      </div>
+      <Slider
+        value={[value]}
+        onValueChange={(v) => onChange(Array.isArray(v) ? v[0] : v)}
+        min={min}
+        max={max}
+        step={step}
+      />
+    </div>
+  );
+}
+
 export function CustomizationPanel() {
   const { resume, setCustomization } = useResumeStore();
   const c = resume.customization;
 
-  const toggleSection = (key: keyof typeof c, value?: boolean) => {
-    setCustomization({ [key]: value ?? !c[key] });
-  };
-
-  const sections = [
-    { key: "showSummary" as const, label: "Summary" },
-    { key: "showExperience" as const, label: "Experience" },
-    { key: "showEducation" as const, label: "Education" },
-    { key: "showSkills" as const, label: "Skills" },
-    { key: "showCertifications" as const, label: "Certifications" },
-    { key: "showLanguages" as const, label: "Languages" },
-    { key: "showProjects" as const, label: "Projects" },
-    { key: "showReferences" as const, label: "References" },
-  ];
-
   return (
-    <div className="space-y-4">
+    <div className="p-4 space-y-5">
       <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">Customization</h3>
 
       {/* Theme Color */}
@@ -85,87 +103,56 @@ export function CustomizationPanel() {
       </div>
 
       {/* Font Size */}
-      <div>
-        <label className="text-xs text-muted-foreground mb-1 block">
-          Font Size: {c.fontSize}pt
-        </label>
-        <Slider
-          value={[c.fontSize]}
-          onValueChange={(v) => {
-            const val = Array.isArray(v) ? v[0] : v;
-            setCustomization({ fontSize: val });
-          }}
-          min={8}
-          max={14}
-          step={0.5}
-        />
-      </div>
+      <SliderField
+        label="Font Size"
+        value={c.fontSize}
+        display={`${c.fontSize}pt`}
+        onChange={(v) => setCustomization({ fontSize: v })}
+        min={8}
+        max={14}
+        step={0.5}
+      />
 
       {/* Section Spacing */}
-      <div>
-        <label className="text-xs text-muted-foreground mb-1 block">
-          Section Spacing: {c.sectionSpacing}px
-        </label>
-        <Slider
-          value={[c.sectionSpacing]}
-          onValueChange={(v) => {
-            const val = Array.isArray(v) ? v[0] : v;
-            setCustomization({ sectionSpacing: val });
-          }}
-          min={8}
-          max={32}
-        />
-      </div>
+      <SliderField
+        label="Section Spacing"
+        value={c.sectionSpacing}
+        display={`${c.sectionSpacing}px`}
+        onChange={(v) => setCustomization({ sectionSpacing: v })}
+        min={8}
+        max={32}
+      />
 
-      {/* Page Margin */}
-      <div>
-        <label className="text-xs text-muted-foreground mb-1 block">
-          Page Margin: {c.pageMargin}px
-        </label>
-        <Slider
-          value={[c.pageMargin]}
-          onValueChange={(v) => {
-            const val = Array.isArray(v) ? v[0] : v;
-            setCustomization({ pageMargin: val });
-          }}
-          min={20}
-          max={80}
-        />
-      </div>
+      {/* Margin Horizontal */}
+      <SliderField
+        label="Margin Left/Right"
+        value={c.marginHorizontal}
+        display={`${c.marginHorizontal}px`}
+        onChange={(v) => setCustomization({ marginHorizontal: v })}
+        min={20}
+        max={80}
+      />
+
+      {/* Margin Vertical */}
+      <SliderField
+        label="Margin Top/Bottom"
+        value={c.marginVertical}
+        display={`${c.marginVertical}px`}
+        onChange={(v) => setCustomization({ marginVertical: v })}
+        min={20}
+        max={80}
+      />
 
       {/* Line Height */}
-      <div>
-        <label className="text-xs text-muted-foreground mb-1 block">
-          Line Height: {c.lineHeight}
-        </label>
-        <Slider
-          value={[c.lineHeight]}
-          onValueChange={(v) => {
-            const val = Array.isArray(v) ? v[0] : v;
-            setCustomization({ lineHeight: val });
-          }}
-          min={1}
-          max={2}
-          step={0.1}
-        />
-      </div>
-
-      {/* Section Visibility */}
-      <div>
-        <label className="text-xs text-muted-foreground mb-2 block">Visible Sections</label>
-        {sections.map((s) => (
-          <label
-            key={s.key}
-            className="flex items-center gap-2 text-xs text-muted-foreground mb-1.5 cursor-pointer"
-          >
-            <Checkbox
-              checked={!!c[s.key]}
-              onCheckedChange={() => toggleSection(s.key)}
-            />
-            {s.label}
-          </label>
-        ))}
-      </div>
+      <SliderField
+        label="Line Height"
+        value={c.lineHeight}
+        display={c.lineHeight.toFixed(1)}
+        onChange={(v) => setCustomization({ lineHeight: v })}
+        min={1}
+        max={2}
+        step={0.1}
+      />
     </div>
   );
 }

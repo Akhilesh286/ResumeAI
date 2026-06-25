@@ -87,7 +87,8 @@ export interface ResumeCustomization {
   showProjects: boolean;
   showReferences: boolean;
   showProfileImage: boolean;
-  pageMargin: number;
+  marginHorizontal: number;
+  marginVertical: number;
   lineHeight: number;
 }
 
@@ -128,16 +129,17 @@ export const defaultResume: ResumeData = {
     fontFamily: "Inter",
     fontSize: 11,
     sectionSpacing: 16,
-    showSummary: true,
-    showExperience: true,
-    showEducation: true,
-    showSkills: true,
+    showSummary: false,
+    showExperience: false,
+    showEducation: false,
+    showSkills: false,
     showCertifications: false,
     showLanguages: false,
     showProjects: false,
     showReferences: false,
     showProfileImage: false,
-    pageMargin: 48,
+    marginHorizontal: 48,
+    marginVertical: 48,
     lineHeight: 1.4,
   },
 };

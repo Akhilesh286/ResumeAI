@@ -23,15 +23,13 @@ export function ClassicSingleColumn({
   const { contact, summary, experience, education, skills, certifications, languages, projects, references, customization } = resume;
   const c = customization;
   const color = c.primaryColor;
-  const margin = c.pageMargin;
-
   return (
     <div
       style={{
         fontFamily: c.fontFamily,
         fontSize: `${c.fontSize}pt`,
         lineHeight: c.lineHeight,
-        padding: `${margin}px ${margin}px`,
+        padding: `${c.marginVertical}px ${c.marginHorizontal}px`,
         color: "#1a1a1a",
         backgroundColor: "#ffffff",
         width: "794px",       // A4 width
